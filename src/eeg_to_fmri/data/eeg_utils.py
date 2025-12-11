@@ -33,6 +33,10 @@ fs_02=1000
 fs_03=5000
 fs_04=200
 fs_05=200
+#########
+#資料及顯示為5000
+fs_ds002336=5000
+#########
 fs_NEW=None
 fs_10=2048
 fs_11=512
@@ -60,6 +64,12 @@ dataset_11="ds002778"#parkinson's uc san diego ask authors for validation -- no 
 dataset_12="ds003509"#mne.io.read_raw_eeglab parkinson's
 dataset_13="ds003506"#parkinson's
 dataset_14="ds003944"#schizophrenia
+
+############################
+#套用上面定義好的自己的資料集
+dataset_ds002336="ds002336"
+############################
+
 
 ##########################################################################################################################
 #
@@ -244,6 +254,8 @@ def get_eeg_instance_13(individual, path_eeg=media_directory+dataset_13+"/", ses
 	
 def get_eeg_instance_14(individual, path_eeg=media_directory+dataset_14+"/", sess_on=True, preprocessed=False):
 	raise NotImplementedError
+
+
 	
 def get_labels_10(individuals, path_eeg=media_directory+dataset_10+"/"):
 	labels=np.zeros((len(individuals), 2))#0 - hc, 1 - p
@@ -284,6 +296,25 @@ def get_labels_13(individuals, path_eeg=media_directory+dataset_13+"/"):
 
 def get_labels_14(individuals, path_eeg=media_directory+dataset_14+"/"):
 	raise NotImplementedError
+
+
+############################
+###新增自己的資料集
+def get_eeg_instance_ds002336(individual, path_eeg=media_directory+"ds002336/", task=None, preprocessed=False):
+	# The 'individual' argument is an integer index (0, 1, 2...).
+	# We map it to the subject ID (e.g., 0 -> 'xp101', 1 -> 'xp102')
+	subject_id_suffix = f"{individual + 101}"
+	subject_folder = f"sub-xp{subject_id_suffix}"
+    # Construct the path to the specific .vhdr file
+	# Example: /path/to/datasets/ds002336/sub-xp101/eeg/sub-xp101_task-eegfmriNF_eeg.vhdr
+	file_name = f"{subject_folder}_task-eegfmriNF_eeg.vhdr"
+	complete_path = os.path.join(path_eeg, subject_folder, "eeg", file_name)
+	# For debugging purposes, you can uncomment the line below
+	# print(f"Loading EEG from: {complete_path}")
+	return mne.io.read_raw_brainvision(complete_path, preload=False, verbose=0)
+############################
+
+
 
 def get_eeg_dataset(number_individuals=16, path_eeg=os.environ['EEG_FMRI']+'/datasets/01/EEG/', preprocessed=True):
 	individuals = []

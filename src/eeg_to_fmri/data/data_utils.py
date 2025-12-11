@@ -39,6 +39,10 @@ n_individuals_11=31
 n_individuals_12=None
 n_individuals_13=None
 n_individuals_14=None
+########
+# --- 以下為我們為 ds002336 (代號 xp) 新增的設定 ---
+n_individuals_ds002336 = 10
+#n_individuals_ds002336 p = 10: 設定 "xp" 資料集的總受試者人數為 10。
 
 n_individuals_train_01 = 8
 n_individuals_test_01 = 2
@@ -60,6 +64,13 @@ n_individuals_train_13 = None
 n_individuals_test_13 = None
 n_individuals_train_14 = None
 n_individuals_test_14 = None
+
+############
+#設定訓練時使用 8 位受試者。
+n_individuals_train_ds002336 = 8
+############
+#設定測試時使用 2 位受試者。
+n_individuals_test_ds002336 = 2
 
 
 #############################################################################################################

@@ -26,11 +26,24 @@ TR_04=2.000
 TR_05=1.000
 TR_NEW=None
 
+############
+###新增自己的資料集
+TR_ds002336=2.0
+############
+
+###########
 fmri_shape_01=(64,64,30)
 fmri_shape_02=(64,64,32)
 fmri_shape_03=(64,64,30)
 fmri_shape_04=(64,64,30)
 fmri_shape_05=(64,64,30)
+
+############
+###新增自己的資料集
+fmri_shape_ds002336=(64,64,30)
+####需要自己轉換成這樣
+####原始為 fmri_shape_ds002336=(106, 106, 32)
+############
 
 bold_shift_01=3
 bold_shift_02=3
@@ -38,11 +51,25 @@ bold_shift_03=6
 bold_shift_04=3
 bold_shift_05=6
 
+############
+###新增自己的資料集
+bold_shift_ds002336=5
+#這個參數定義了在捨棄掉 bold_shift 的點之後，實際用於分析的總體積數。
+#捨棄前幾個(5)點是標準的預處理步驟。
+############
+
 n_volumes_01=300-bold_shift_01
 n_volumes_02=170-bold_shift_02
 n_volumes_03=370-bold_shift_03
 n_volumes_04=180-bold_shift_04
 n_volumes_05=300-bold_shift_05
+
+############
+###新增自己的資料集
+n_volumes_ds002336 = 210 - bold_shift_05
+#這個參數定義了在捨棄掉 bold_shift 的點之後，實際用於分析的總體積數。
+#捨棄前幾個(5)點是標準的預處理步驟。
+############
 
 media_directory=os.environ['EEG_FMRI_DATASETS']+"/"
 dataset_01="ds000001"
@@ -51,6 +78,11 @@ dataset_03="ds002158"
 dataset_04="ds002336"
 dataset_05="ds002338"
 dataset_NEW="NEW"
+
+#####################
+###新增自己的資料集
+dataset_ds002336="ds002336"
+#####################
 
 ##########################################################################################################################
 #
@@ -306,6 +338,8 @@ def get_individuals_paths_05(path_fmri=media_directory+dataset_05+"/", number_in
             
     return fmri_individuals
 
+
+
 def get_individuals_paths_NEW(path_fmri=None, resolution_factor=None, number_individuals=None):
     """
         Function that reads fMRI data from a <NEW> dataset
@@ -324,6 +358,70 @@ def get_individuals_paths_NEW(path_fmri=None, resolution_factor=None, number_ind
     """
 
     raise NotImplementedError
+
+
+
+
+
+########################################################
+###新增自己的資料集
+def get_individuals_paths_ds002336(
+        path_fmri=media_directory+"ds002336/",
+        number_individuals=None, 
+        task="eegfmriNF",
+        downsample=True,
+        downsample_shape=(64,64,30),
+        resolution_factor=None):
+
+    fmri_individuals = []
+    print(f"--- 進入 get_individuals_paths_ds002336 函數 ---")
+    print(f"downsample 參數值: {downsample}") # <--- 新增這行
+    print(f"downsample_shape 參數值: {downsample_shape}") # <--- 新增這行
+
+
+    # --- 降採樣功能的引入 (與之前討論的一致) ---
+    if(downsample):
+        from ..layers import fft
+        dct=None
+        idct=None
+
+    for i in range(number_individuals):
+        subject_id_suffix = f"{i + 101}"  # 101 → 110
+        subject_folder = f"sub-xp{subject_id_suffix}"
+
+        # fMRI 文件名
+        file_name = f"{subject_folder}_task-{task}_bold.nii.gz"
+
+        # 完整路徑
+        complete_path = os.path.join(path_fmri, subject_folder, "func", file_name)
+
+        # 檢查是否存在
+        if not os.path.isfile(complete_path):
+            print(f"❌ 找不到檔案：{complete_path}")
+            continue
+
+        try:
+            img = image.load_img(complete_path)
+            print(f"原始影像 shape (載入前): {img.shape}") # <--- 新增這行
+            fmri_individuals.append(img)
+            print(f"✔️ 已載入：{complete_path}")
+
+            if(downsample):
+                print(f"正在執行降採樣邏輯...") # <--- 新增這行
+                img_data = np.swapaxes(np.swapaxes(np.swapaxes(fmri_individuals[-1].get_fdata(), 0, 3), 1,2), 1,3)
+                if(dct is None and idct is None):
+                    dct = fft.DCT3D(*img_data.shape[1:])
+                    idct = fft.iDCT3D(*downsample_shape)
+                fmri_individuals[-1] = image.new_img_like(fmri_individuals[-1],
+                                                          np.swapaxes(np.swapaxes(np.swapaxes(idct(dct(img_data).numpy()[:, :downsample_shape[0], :downsample_shape[1], :downsample_shape[2]]).numpy(), 0, 3), 0,2), 0,1))
+                print(f"降採樣後影像 shape: {fmri_individuals[-1].shape}") # <--- 新增這行
+                
+        except Exception as e:
+            print(f"❌ 無法載入 {complete_path}，錯誤原因：{e}")
+
+    return fmri_individuals
+
+#########################################################
 
 ##########################################################################################################################
 #
